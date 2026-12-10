@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
+import pkg from '../package.json' with { type: 'json' };
 import { composePrompt, doctor, listProfiles } from '../lib/profile.js';
 
-const help = `dsh-writing-style 0.1.0 — local profile inspection and prompt composition
+const help = `dsh-writing-style ${pkg.version} — local profile inspection and prompt composition
 Usage:
   dsh-writing-style list
   dsh-writing-style doctor
@@ -27,7 +28,7 @@ try {
   if (values.help) {
     console.log(help);
   } else if (values.version) {
-    console.log('0.1.0');
+    console.log(pkg.version);
   } else {
     const [command, ...extra] = positionals;
     if (extra.length) throw new Error('Unexpected positional arguments');

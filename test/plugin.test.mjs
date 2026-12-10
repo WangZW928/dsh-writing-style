@@ -11,12 +11,15 @@ import { composePrompt, doctor, listProfiles, loadSkill, packageRoot, profileMan
 
 const cli = join(packageRoot, 'bin/cli.js');
 const run = (args, cwd = tmpdir()) => spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8' });
+const readabilityHeading = '# 面向读者的可读性检查';
+const readableSkills = new Set(['writing-style-draft', 'writing-style-revise', 'writing-style-review']);
 
 test('manifest is private, declares a complete DSH host bundle, and exports runtime resources', async () => {
   const pkg = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
   assert.equal(pkg.private, true);
   assert.equal(pkg.name, 'dsh-writing-style');
-  assert.equal(pkg.version, '0.1.1');
+  assert.equal(pkg.version, '0.1.2');
+  assert.equal(run(['--version']).stdout.trim(), pkg.version);
   assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml');
   assert.match(await readFile(join(packageRoot, pkg.dsh.bundle.patch), 'utf8'), /name: dsh-writing-style/);
   assert.equal(pkg.scripts.prepare, undefined);
@@ -61,6 +64,24 @@ test('all 24 task/genre combinations contain exactly one selected branch or core
   const defaults = await composePrompt();
   assert.equal(defaults.task, 'draft');
   assert.equal(defaults.genre, 'general');
+});
+
+test('readability guidance loads once only for draft, revise, and review', async () => {
+  const readability = (await readRule(profileManifest.readability)).trim();
+  assert.ok(readability.startsWith(readabilityHeading));
+  for (const term of ['原稿事实和选定文体优先', '保真引文、公式、代码、日志', '适用条件、必要风险提示', '不设禁词或固定段式']) {
+    assert.ok(readability.includes(term), term);
+  }
+  for (const skill of skillDescriptors()) {
+    const text = await loadSkill(skill.name);
+    assert.equal(text.split(readability).length - 1, Number(readableSkills.has(skill.name)), skill.name);
+  }
+  for (const task of profileManifest.tasks) {
+    for (const { id: genre } of listProfiles().genres) {
+      const { content } = await composePrompt({ task: task.id, genre });
+      assert.equal(content.split(readability).length - 1, Number(readableSkills.has(task.name)), `${task.id}/${genre}`);
+    }
+  }
 });
 
 test('five user-confirmed reference rules load only in the technical-note genre', async () => {
@@ -126,6 +147,7 @@ test('real DSH registry loads ten skills, respects overrides, and removes provid
     assert.equal(summary.source, 'bundled');
     const skill = await ctx.skills.get(summary.name);
     assert.match(skill.content, /风格档案版本：0\.4/);
+    assert.equal(skill.content.includes(readabilityHeading), readableSkills.has(summary.name));
     assert.equal(skill.invocation.userInvocable, true);
     await access(skill.path);
     assert.ok(skill.resourceBase.path.startsWith(packageRoot));
@@ -189,7 +211,7 @@ test('published file list excludes originals, historical analysis, credentials a
   const parsed = JSON.parse(result.stdout);
   const pack = Array.isArray(parsed) ? parsed[0] : Object.values(parsed)[0];
   const files = pack.files.map((file) => file.path);
-  for (const file of ['index.js', 'lib/profile.js', 'profiles/core.md', 'profiles/manifest.json', 'skills/entry.md', 'skills/feedback.md', 'profiles/genres/numerical-development.md', 'locale/zh.json', 'cordis.patch.yml']) assert.ok(files.includes(file), file);
+  for (const file of ['index.js', 'lib/profile.js', 'profiles/core.md', 'profiles/readability.md', 'profiles/manifest.json', 'NOTICE.md', 'skills/entry.md', 'skills/feedback.md', 'profiles/genres/numerical-development.md', 'locale/zh.json', 'cordis.patch.yml']) assert.ok(files.includes(file), file);
   for (const file of files) assert.doesNotMatch(file, /(^|\/)(corpus|analysis|node_modules|\.git|\.env|outputs|__pycache__)(\/|\.|$)|\.(zip|pdf|tex|tgz)$/i);
 });
 
@@ -199,7 +221,7 @@ test('doctor and composition make no fetch calls and expose no private source pa
   try {
     const result = await doctor();
     assert.equal(result.skillCount, 10);
-    assert.equal(result.runtimeFiles, 11);
+    assert.equal(result.runtimeFiles, 12);
     for (const task of profileManifest.tasks) {
       const content = (await composePrompt({ task: task.id, genre: 'personal-narrative' })).content;
       assert.doesNotMatch(content, /\/home\/|\/Users\/|attachments\/v1|杨晓雷|郭子硕/);
