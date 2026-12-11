@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "wangzw-writing-style",
+  "version": "0.1.0",
+  "description": "按本人风格起草、润色和复核中文文稿。",
+  "author": { "name": "WangZW928", "url": "https://github.com/WangZW928" },
+  "repository": "https://github.com/WangZW928/dsh-writing-style",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "个性化写作",
+        "shortDescription": "中文起草、润色与风格复核",
+        "longDescription": "按本人风格档案和所选文体处理中文文稿，结合可读性检查保留事实、公式、引文及必要限定。",
+        "developerName": "WangZW928",
+        "category": "Productivity",
+        "defaultPrompt": [
+          "按我的风格润色这段技术笔记，保留公式和适用条件。",
+          "只复核这篇报告的可读性，指出具体句段，不重写全文。"
+        ]
+      }
+    }
+  }
+}

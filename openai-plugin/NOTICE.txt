@@ -1,0 +1,8 @@
+个性化写作 — WangZW928
+
+本包运行规则源于 dsh-writing-style 的 v0.4 风格档案，并为 Agent Skills 适配了选择文体和加载参考文件的方式。包内只有编辑和写作规则；原始样本和历史分析未随包分发。
+
+references/readability.md（位于 personal-writing-style 技能目录）改编自 starx237 的《自然语言写作规则》。原作：https://github.com/starx237/readable-ai-writing/tree/42b686c6d676f88743ee9827398db9492ed98e69
+许可：CC BY 4.0，https://creativecommons.org/licenses/by/4.0/ 。原规则已压缩并改编，其可读性检查文本沿用该许可证。
+
+技术学习笔记的 R01 五条借鉴袁野《电动力学讲义》；保留参考来源，不收录讲义正文。
