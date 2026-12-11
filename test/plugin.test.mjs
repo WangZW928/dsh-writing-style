@@ -18,8 +18,11 @@ test('manifest is private, declares a complete DSH host bundle, and exports runt
   const pkg = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
   assert.equal(pkg.private, true);
   assert.equal(pkg.name, 'dsh-writing-style');
-  assert.equal(pkg.version, '0.1.2');
+  assert.equal(pkg.version, '0.1.3');
   assert.equal(run(['--version']).stdout.trim(), pkg.version);
+  assert.equal(pkg.dsh.engines.dsh, '>=0.2.3-alpha.4');
+  assert.equal(pkg.peerDependencies['@deepseek-ai/dsh'], pkg.dsh.engines.dsh);
+  assert.equal(pkg.devDependencies['@deepseek-ai/dsh-skill'], '0.2.3-alpha.4');
   assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml');
   assert.match(await readFile(join(packageRoot, pkg.dsh.bundle.patch), 'utf8'), /name: dsh-writing-style/);
   assert.equal(pkg.scripts.prepare, undefined);

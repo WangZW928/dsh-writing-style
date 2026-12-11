@@ -1,17 +1,17 @@
 # DSH Writing Style
 
-DSH 写作技能插件，当前源码版本 `0.1.2`，运行风格档案 v0.4。插件按需组合共同规则、任务流程与一个文体分支，辅助起草、润色、复核及提出待确认的规则更新建议。写作由当前宿主模型执行，不训练模型，不增加路由模型调用，也不提供独立前端界面。
+DSH 写作技能插件，当前源码版本 `0.1.3`，运行风格档案 v0.4。插件按需组合共同规则、任务流程与一个文体分支，辅助起草、润色、复核及提出待确认的规则更新建议。写作由当前宿主模型执行，不训练模型，不增加路由模型调用，也不提供独立前端界面。
 
 规则基于五篇作者本人写作样本，并单列一份外部参考。2026-11-24，作者确认吸收袁野《电动力学讲义》中的五种表达方法，正式加入[技术学习笔记规则](<profiles/genres/technical-note.md>)：从旧理解的障碍引出新表示，解释公式所揭示的关系，交代方法切换时已知信息的变化，区分预期与实际检查，以及限定类比的解释范围。这些是作者选择采用的方法，不是老师的讲义由作者原创，也不是跨文体稳定习惯的证明。
 
 ## 安装
 
-已验证的宿主版本为 DSH `0.2.1-rc.5`；声明范围为 `>=0.2.1-rc.5 <0.2.2-0`，需要 Node.js 22+ 及宿主的技能加载能力。其他宿主版本没有在本项目中验证。
+`0.1.3` 的最低宿主版本是 DSH `0.2.3-alpha.4`；Node.js 要求与该宿主一致（`^24.22.3 || >=26.13.1`）。插件需要宿主启用技能加载能力。仍使用 DSH `0.2.1-rc.5` 的用户请安装 [v0.1.2](https://github.com/WangZW928/dsh-writing-style/releases/tag/v0.1.2)。
 
-以下命令安装已发布的 `0.1.1` 预构建包，不含语料。从当前源码安装 `0.1.2`，可在本地运行 `npm pack` 后，把生成的包路径交给 `dsh plugin --profile web add`。
+Release 安装包不含写作语料：
 
 ```bash
-dsh plugin --profile web add https://github.com/WangZW928/dsh-writing-style/releases/download/v0.1.1/dsh-writing-style-0.1.1.tgz
+dsh plugin --profile web add https://github.com/WangZW928/dsh-writing-style/releases/download/v0.1.3/dsh-writing-style-0.1.3.tgz
 ```
 
 Desktop 用户应在应用实际使用的 profile 中安装。启用和更新是否生效，以宿主返回状态及实际技能加载结果为准。minimal 等没有技能加载工具的预设不会因安装本包自动获得该工具。用户或项目的同名技能优先于本包的 bundled rank。
